@@ -270,7 +270,10 @@ sub _wrap_functions {
 		next if $typeglob =~ /^(?:TRACE(?:F|_HERE)?|DUMP|AUTOLOAD)$/;
 
 		# only wrap code references
-		my $sub = *{$symbols->{$typeglob}}{CODE};
+		my $sub = *{ ref \$symbols->{$typeglob} eq 'GLOB'
+		                   ? $symbols->{$typeglob}
+		                   : *{"$package:\:$typeglob"}
+		           }{CODE};
 		next unless (defined $sub and defined &$sub);
 
 		# skip if sub is already wrapped
